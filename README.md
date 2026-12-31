@@ -37,6 +37,11 @@ To add a website:
 2. Add an entry to `src/data/sites.ts`.
 3. Optional: add its id to `startTabs` to have it open from the start.
 
+## Wallpaper
+
+The wallpaper follows the visitor's clock: sunrise, noon, sunset and night. Change
+the start hours in `src/desktop/wallpapers.ts`.
+
 ## Content
 
 Placeholder bio, skills, and project content live in `src/data/*.ts`; a real

@@ -1,6 +1,7 @@
 import { useClock } from '../hooks/useClock'
 
-/* Draws the current time over the digits baked into wallpaper.gif. All
+/* Draws the current time over the digits baked into wallpaper.gif. The daytime
+   wallpapers share its layout, with only the blinking colon baked in. All
    coordinates are GIF pixels (1920x1080); the GIF's own art uses 3px blocks. */
 const PIXEL = 3
 const DIGITS_TOP = 246

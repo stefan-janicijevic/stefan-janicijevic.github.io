@@ -27,7 +27,7 @@
   position: relative;
   width: 100vw;
   height: 100vh;
-  background: #008080 url('/wallpaper.gif') center / cover no-repeat; /* teal fallback while it loads */
+  background: #008080 center / cover no-repeat; /* teal fallback while the wallpaper (set in Desktop.tsx) loads */
   overflow: hidden;
   user-select: none;
 }
@@ -83,7 +83,7 @@
 .desktop-icon-label {
   font-size: 12px;
   text-align: center;
-  text-shadow: 1px 1px 1px black;
+  text-shadow: 1px 1px 1px black, 0 0 3px black, 0 0 4px black; /* readable on the bright noon sky */
   word-break: break-word;
 }
 
