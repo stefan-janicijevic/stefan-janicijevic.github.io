@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react'
 import { useWindowStore } from '../store/windowStore'
 import { IconGlyph } from '../apps/IconGlyph'
+import { useClock } from '../hooks/useClock'
 
 interface TaskbarProps {
   startOpen: boolean
   onToggleStart: () => void
-}
-
-function useClock() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30_000)
-    return () => window.clearInterval(id)
-  }, [])
-  return now
 }
 
 export function Taskbar({ startOpen, onToggleStart }: TaskbarProps) {
