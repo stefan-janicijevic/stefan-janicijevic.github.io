@@ -6,15 +6,20 @@ import { Taskbar } from './Taskbar'
 import { StartMenu } from './StartMenu'
 import { BootScreen } from './BootScreen'
 import { ShutdownModal } from './ShutdownModal'
+import { ClockWindow } from './ClockWindow'
+import { Wallpaper } from './Wallpaper'
 import { WallpaperClock } from './WallpaperClock'
+import { wallpaperAt } from './wallpapers'
 import { WindowManager } from '../windows/WindowManager'
-import { useWallpaper } from '../hooks/useWallpaper'
+import { useClock, useClockTicker } from '../hooks/useClock'
 
 export function Desktop() {
   const [startOpen, setStartOpen] = useState(false)
   const [booted, setBooted] = useState(false)
   const [shutdownOpen, setShutdownOpen] = useState(false)
-  const wallpaper = useWallpaper()
+  const [clockOpen, setClockOpen] = useState(false)
+  const wallpaper = wallpaperAt(useClock())
+  useClockTicker()
 
   // Start the download during the boot screen, before the desktop needs it.
   preload(wallpaper, { as: 'image' })
@@ -25,10 +30,13 @@ export function Desktop() {
 
   return (
     <div
-      className={`desktop${startOpen || shutdownOpen ? ' menu-open' : ''}`}
-      style={{ backgroundImage: `url('${wallpaper}')` }}
-      onClick={() => startOpen && setStartOpen(false)}
+      className={`desktop${startOpen || shutdownOpen || clockOpen ? ' menu-open' : ''}`}
+      onClick={() => {
+        if (startOpen) setStartOpen(false)
+        if (clockOpen) setClockOpen(false)
+      }}
     >
+      <Wallpaper src={wallpaper} />
       <WallpaperClock />
 
       <div className="desktop-icons">
@@ -51,7 +59,18 @@ export function Desktop() {
         </div>
       )}
 
-      <Taskbar startOpen={startOpen} onToggleStart={() => setStartOpen((v) => !v)} />
+      {clockOpen && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <ClockWindow onClose={() => setClockOpen(false)} />
+        </div>
+      )}
+
+      <Taskbar
+        startOpen={startOpen}
+        onToggleStart={() => setStartOpen((v) => !v)}
+        clockOpen={clockOpen}
+        onToggleClock={() => setClockOpen((v) => !v)}
+      />
     </div>
   )
 }

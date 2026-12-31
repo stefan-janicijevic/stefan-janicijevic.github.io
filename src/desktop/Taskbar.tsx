@@ -5,9 +5,11 @@ import { useClock } from '../hooks/useClock'
 interface TaskbarProps {
   startOpen: boolean
   onToggleStart: () => void
+  clockOpen: boolean
+  onToggleClock: () => void
 }
 
-export function Taskbar({ startOpen, onToggleStart }: TaskbarProps) {
+export function Taskbar({ startOpen, onToggleStart, clockOpen, onToggleClock }: TaskbarProps) {
   const windows = useWindowStore((s) => s.windows)
   const focusedId = useWindowStore((s) => s.focusedId)
   const focusWindow = useWindowStore((s) => s.focusWindow)
@@ -43,7 +45,15 @@ export function Taskbar({ startOpen, onToggleStart }: TaskbarProps) {
           )
         })}
       </div>
-      <div className="taskbar-clock">{time}</div>
+      <button
+        type="button"
+        className="taskbar-clock"
+        title="Change the time"
+        aria-expanded={clockOpen}
+        onClick={onToggleClock}
+      >
+        {time}
+      </button>
     </div>
   )
 }

@@ -42,6 +42,8 @@ To add a website:
 The wallpaper follows the visitor's clock: sunrise, noon, sunset and night. Change
 the start hours in `src/desktop/wallpapers.ts`.
 
+Click the taskbar clock to try another time. It resets when the page is refreshed.
+
 ## Content
 
 Placeholder bio, skills, and project content live in `src/data/*.ts`; a real
