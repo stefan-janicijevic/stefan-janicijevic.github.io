@@ -6,6 +6,8 @@ export interface AppDefinition {
   label: string
   icon: string
   defaultRect: Rect
+  /** Opens a new window every time instead of returning to the one already open. */
+  multiWindow?: boolean
 }
 
 // Icon glyphs are placeholders until real pixel-art icons are added (see TASKS.md polish step).
@@ -45,6 +47,14 @@ export const APPS: Record<AppId, AppDefinition> = {
     icon: '🖥️',
     defaultRect: { x: 200, y: 140, width: 560, height: 360 },
   },
+  browser: {
+    id: 'browser',
+    title: 'Internet Explorer',
+    label: 'Internet Explorer',
+    icon: '/icons/browser.svg',
+    defaultRect: { x: 110, y: 16, width: 1040, height: 640 },
+    multiWindow: true,
+  },
 }
 
-export const APP_ORDER: AppId[] = ['about', 'projects', 'skills', 'resume', 'terminal']
+export const APP_ORDER: AppId[] = ['about', 'browser', 'projects', 'skills', 'resume', 'terminal']

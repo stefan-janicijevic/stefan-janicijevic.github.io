@@ -1,4 +1,4 @@
-export type AppId = 'about' | 'skills' | 'projects' | 'resume' | 'terminal'
+export type AppId = 'about' | 'skills' | 'projects' | 'resume' | 'terminal' | 'browser'
 
 export interface Rect {
   x: number
@@ -17,4 +17,6 @@ export interface WindowInstance {
   minimized: boolean
   maximized: boolean
   prevRect: Rect | null
+  /** Browser only: addresses to open in tabs. The last one is in front. */
+  startTabs?: string[]
 }

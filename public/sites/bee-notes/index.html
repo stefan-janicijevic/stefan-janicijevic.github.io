@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bee Notes</title>
+<link rel="icon" href="img/bee.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Record hive inspections, mite counts and treatments on your phone, with no signal and no account needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="comb" aria-hidden="true"></canvas>
+  <nav class="wrap" aria-label="Main">
+    <a class="logo" href="#top"><img src="img/bee.webp" alt="" width="42" height="28">Bee Notes</a>
+    <span class="links"><a href="#levels">Levels</a><a href="#records">Records</a><a href="#offline">Offline</a><a href="#apiary">Apiary</a><a href="#questions">Questions</a></span>
+    <a class="btn dark small" href="#get">Get the app</a>
+  </nav>
+  <div class="wrap stage">
+    <div class="pitch">
+      <h1>Your whole apiary in one notebook</h1>
+      <p class="lead">Record inspections, mite counts and treatments while you stand at the hive. Bee Notes needs no signal and no account.</p>
+      <p class="try" id="tryLabel">Try it on the phone</p>
+      <div class="steps" id="steps" role="group" aria-labelledby="tryLabel"></div>
+      <p class="fine">This is a demo with sample hives. Nothing you enter is saved.</p>
+    </div>
+    <div class="device">
+      <div class="phone"><div class="screen" id="app" role="region" aria-label="Bee Notes demo"></div><div class="toast" id="toast" role="status"></div></div>
+    </div>
+  </div>
+  <canvas class="drips" id="drips" aria-hidden="true"></canvas>
+</header>
+
+<main>
+<section class="levels" id="levels">
+  <div class="wrap">
+    <div class="split">
+      <h2>Fill the comb to match the frame</h2>
+      <p>Honey, pollen and brood are each scored from 1 to 5 by tapping a cell. The cells are large enough for a gloved finger, and every score comes with a plain description, so a 3 in April means the same as a 3 in August.</p>
+    </div>
+    <div class="seg" id="metric" role="group" aria-label="What to score"></div>
+    <div class="bigcomb" id="big" role="radiogroup" aria-label="Level"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="records" id="records">
+  <div class="wrap">
+    <h2>Records you can use all season</h2>
+    <div class="shots" id="shots" tabindex="0" aria-label="App screens"></div>
+    <div class="arrows"><button id="prev" aria-label="Previous screen">←</button><button id="next" aria-label="Next screen">→</button></div>
+  </div>
+</section>
+
+<section class="offline" id="offline">
+  <div class="wrap">
+    <div class="split">
+      <h2>Your records live on your phone</h2>
+      <p>Every screen works with no connection. Create an account only if you want a backup, a second phone or a shared apiary. What you record offline uploads when you next have the app open with a connection.</p>
+    </div>
+    <div class="link">
+      <figure><svg id="combA" viewBox="0 0 300 290" role="img" aria-label="Seven records on this phone"></svg><figcaption>On this phone<b>Records: 7</b></figcaption></figure>
+      <div class="wire">
+        <button id="signal" role="switch" aria-checked="false"><i></i><span>Signal</span></button>
+        <div class="flow" aria-hidden="true"><s></s><s></s><s></s></div>
+        <p id="sync" aria-live="polite"></p>
+      </div>
+      <figure><svg id="combB" viewBox="0 0 300 290" role="img" aria-label="Your optional backup"></svg><figcaption>In your backup<b id="backed"></b></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="apiary" id="apiary">
+  <div class="wrap split">
+    <h2>Scan the hive, open its page</h2>
+    <p>Bee Notes prints a sheet of QR labels, one per hive. Scan a label and that hive opens. Match each hive to its paint color and queen mark, and invite the people who keep bees with you to the same apiary.</p>
+  </div>
+  <div class="yard">
+    <div class="hives" id="hives"></div>
+  </div>
+  <canvas id="bees" aria-hidden="true"></canvas>
+</section>
+
+<section class="faq" id="questions">
+  <div class="wrap">
+    <h2>Questions beekeepers ask</h2>
+    <div class="qs">
+      <div><h3>Do I need an account?</h3><p>No. You can use the whole notebook signed out. An account adds a backup, syncing between phones and shared apiaries.</p></div>
+      <div><h3>Which languages does it speak?</h3><p>English, Serbian (Latin script), German, Italian and Spanish.</p></div>
+      <div><h3>Which hive types can I record?</h3><p>Langstroth, Dadant-Blatt, Layens, Warré, Top Bar, National and AŽ, with your own frame count.</p></div>
+      <div><h3>Can I get my records out?</h3><p>Yes. Export inspections for one hive or all of them as a PDF, or a yearly treatment record with space for your signature.</p></div>
+      <div><h3>Will it remind me about treatments?</h3><p>Yes, if you turn reminders on. You get a notification at 9:00 on a treatment’s last day.</p></div>
+      <div><h3>What happens if I sign out?</h3><p>Your hives stay on the phone, and you can still see and edit them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="wrap">
+    <img src="img/bee.webp" alt="" width="180" height="119">
+    <h2>Take Bee Notes to your next inspection</h2>
+    <p class="lead">Coming to Android and iPhone.</p>
+    <a class="btn dark" href="#top">Try the demo again</a>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span class="logo"><img src="img/bee.webp" alt="" width="36" height="24">Bee Notes</span><span>Offline-first hive records for beekeepers.</span><span>English · Srpski · Deutsch · Italiano · Español</span></div></footer>
+<script src="honey.js"></script>
+<script src="app.js"></script>
+<script src="flowers.js"></script>
+<script src="three.min.js" defer></script>
+<script src="bees.js" defer></script>
+</body>
+</html>

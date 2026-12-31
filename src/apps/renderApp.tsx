@@ -1,12 +1,13 @@
-import type { AppId } from '../types/window'
+import type { WindowInstance } from '../types/window'
 import { AboutWindow } from '../windows/apps/AboutWindow'
 import { SkillsWindow } from '../windows/apps/SkillsWindow'
 import { ProjectsWindow } from '../windows/apps/ProjectsWindow'
 import { ResumeWindow } from '../windows/apps/ResumeWindow'
 import { TerminalWindow } from '../windows/apps/TerminalWindow'
+import { BrowserWindow } from '../windows/apps/BrowserWindow'
 
-export function renderApp(appId: AppId) {
-  switch (appId) {
+export function renderApp(win: WindowInstance) {
+  switch (win.appId) {
     case 'about':
       return <AboutWindow />
     case 'skills':
@@ -17,5 +18,7 @@ export function renderApp(appId: AppId) {
       return <ResumeWindow />
     case 'terminal':
       return <TerminalWindow />
+    case 'browser':
+      return <BrowserWindow win={win} />
   }
 }

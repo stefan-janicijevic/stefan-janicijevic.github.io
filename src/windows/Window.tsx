@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { useWindowStore } from '../store/windowStore'
 import { useMediaQuery, MOBILE_BREAKPOINT } from '../hooks/useMediaQuery'
@@ -12,6 +13,11 @@ interface WindowProps {
 
 const TASKBAR_HEIGHT = 32
 
+// While this is on, pages inside iframes let the mouse through (see browser.css).
+function setMoving(moving: boolean) {
+  document.body.classList.toggle('is-moving-window', moving)
+}
+
 export function Window({ win, isFocused }: WindowProps) {
   const closeWindow = useWindowStore((s) => s.closeWindow)
   const minimizeWindow = useWindowStore((s) => s.minimizeWindow)
@@ -19,6 +25,11 @@ export function Window({ win, isFocused }: WindowProps) {
   const focusWindow = useWindowStore((s) => s.focusWindow)
   const updateWindowRect = useWindowStore((s) => s.updateWindowRect)
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+
+  // A window that starts minimized is built when it is first opened. Rnd measures
+  // its position when it mounts, and a hidden window would jump on the first click.
+  const [opened, setOpened] = useState(!win.minimized)
+  if (!opened && !win.minimized) setOpened(true)
 
   const effectiveRect =
     win.maximized || isMobile
@@ -29,6 +40,8 @@ export function Window({ win, isFocused }: WindowProps) {
           height: window.innerHeight - TASKBAR_HEIGHT,
         }
       : win.rect
+
+  if (!opened) return null
 
   return (
     <Rnd
@@ -41,15 +54,21 @@ export function Window({ win, isFocused }: WindowProps) {
       dragHandleClassName="window-titlebar"
       disableDragging={win.maximized || isMobile}
       enableResizing={!win.maximized && !isMobile}
-      onDragStop={(_e, d) => updateWindowRect(win.id, { ...win.rect, x: d.x, y: d.y })}
-      onResizeStop={(_e, _dir, ref, _delta, position) =>
+      onDragStart={() => setMoving(true)}
+      onDragStop={(_e, d) => {
+        setMoving(false)
+        updateWindowRect(win.id, { ...win.rect, x: d.x, y: d.y })
+      }}
+      onResizeStart={() => setMoving(true)}
+      onResizeStop={(_e, _dir, ref, _delta, position) => {
+        setMoving(false)
         updateWindowRect(win.id, {
           x: position.x,
           y: position.y,
           width: ref.offsetWidth,
           height: ref.offsetHeight,
         })
-      }
+      }}
       onMouseDown={() => !isFocused && focusWindow(win.id)}
     >
       <div className={`window retro-window${isFocused ? ' is-focused' : ''}`}>
@@ -70,7 +89,7 @@ export function Window({ win, isFocused }: WindowProps) {
             <button aria-label="Close" onClick={() => closeWindow(win.id)} />
           </div>
         </div>
-        <div className="window-body retro-window-body">{renderApp(win.appId)}</div>
+        <div className="window-body retro-window-body">{renderApp(win)}</div>
       </div>
     </Rnd>
   )

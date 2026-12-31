@@ -26,6 +26,17 @@ npm run preview
 Pushes to `main` deploy automatically via `.github/workflows/deploy.yml` to
 GitHub Pages (Settings → Pages → Source: GitHub Actions).
 
+## Websites in the browser
+
+The desktop has an old-style browser. It starts open and minimized, with the tabs
+listed in `startTabs`, and its search page finds every site in `src/data/sites.ts`.
+
+To add a website:
+
+1. Copy its built files to `public/sites/<id>/`. Links between its files must be relative.
+2. Add an entry to `src/data/sites.ts`.
+3. Optional: add its id to `startTabs` to have it open from the start.
+
 ## Content
 
 Placeholder bio, skills, and project content live in `src/data/*.ts`; a real

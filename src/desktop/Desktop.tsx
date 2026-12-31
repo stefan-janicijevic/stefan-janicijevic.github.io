@@ -17,7 +17,7 @@ export function Desktop() {
   }
 
   return (
-    <div className="desktop" onClick={() => startOpen && setStartOpen(false)}>
+    <div className={`desktop${startOpen || shutdownOpen ? ' menu-open' : ''}`} onClick={() => startOpen && setStartOpen(false)}>
       <div className="desktop-icons">
         {APP_ORDER.map((appId) => (
           <DesktopIcon key={appId} app={APPS[appId]} />

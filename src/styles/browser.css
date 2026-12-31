@@ -1,0 +1,397 @@
+/* Browser ----------------------------------------------------------------- */
+
+/* A page inside an iframe swallows mouse events. It only gets them while its
+   window is in front, no window is being dragged and no menu is open, so a
+   click still brings the window forward and a drag never gets stuck. */
+.retro-window:not(.is-focused) iframe,
+.is-moving-window iframe,
+.desktop.menu-open iframe,
+.browser:has(.browser-menu-list) iframe {
+  pointer-events: none;
+}
+
+.retro-window-body:has(> .browser) {
+  margin: 2px;
+  overflow: hidden;
+}
+
+.browser {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+}
+
+.browser button {
+  min-width: 0;
+  min-height: 0;
+  color: #1a1a1a;
+  text-shadow: none;
+}
+
+.browser-menubar {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--button-shadow, #808080);
+  box-shadow: 0 1px 0 white;
+  padding-bottom: 1px;
+}
+
+.browser-menu {
+  position: relative;
+}
+
+.browser-menu > button {
+  padding: 3px 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.browser-menu > button:hover,
+.browser-menu > button.open {
+  background: var(--dialog-blue);
+  color: white;
+}
+
+.browser-menu-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  min-width: 150px;
+  padding: 3px;
+  background: var(--surface, silver);
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px var(--button-face, #dfdfdf),
+    inset -2px -2px var(--button-shadow, #808080),
+    inset 2px 2px white,
+    2px 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.browser-menu-list > * {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  background: transparent;
+  box-shadow: none;
+  color: #1a1a1a;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.browser-menu-list > *:hover,
+.browser-menu-list > *:focus-visible {
+  background: var(--dialog-blue);
+  color: white;
+  outline: none;
+}
+
+.browser-throbber {
+  margin: 0 4px 0 auto;
+  font-size: 18px;
+}
+
+.browser-throbber.loading {
+  animation: browser-throb 0.9s steps(8) infinite;
+}
+
+@keyframes browser-throb {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.browser-toolbar {
+  display: flex;
+  gap: 2px;
+  padding: 3px 2px;
+}
+
+.browser-toolbar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 54px;
+  padding: 3px 2px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.browser-toolbar button:not(:disabled):hover {
+  box-shadow: inset 1px 1px white, inset -1px -1px var(--button-shadow, #808080);
+}
+
+.browser-toolbar button:not(:disabled):active {
+  box-shadow: inset -1px -1px white, inset 1px 1px var(--button-shadow, #808080);
+}
+
+.browser-toolbar button:disabled {
+  color: var(--button-shadow, #808080);
+  text-shadow: 1px 1px 0 white;
+}
+
+.browser-toolbar button:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.browser-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-top: 1px solid var(--button-shadow, #808080);
+  box-shadow: inset 0 1px 0 white;
+}
+
+.browser-address input {
+  flex: 1;
+  min-width: 0;
+  user-select: text;
+}
+
+.browser-address button {
+  padding: 3px 10px;
+}
+
+.browser-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 3px 2px 0;
+}
+
+.browser-tabs > [role='tablist'] {
+  display: flex;
+  min-width: 0;
+}
+
+.browser-tab {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  max-width: 190px;
+  min-width: 48px;
+  margin-top: 2px;
+  background: var(--surface, silver);
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 1px 1px white, inset -1px 0 var(--button-shadow, #808080);
+}
+
+.browser-tab.selected {
+  margin-top: 0;
+  padding-bottom: 2px;
+  font-weight: bold;
+}
+
+.browser-tab button {
+  background: transparent;
+  box-shadow: none;
+}
+
+.browser-tab [role='tab'] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 2px 4px 7px;
+  text-align: left;
+  font-weight: inherit;
+}
+
+.browser-tab [role='tab'] .icon-image {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.browser-tab [role='tab'] span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-tab .browser-tab-close {
+  padding: 1px 5px;
+  margin-right: 3px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.browser-tab .browser-tab-close:hover {
+  background: var(--accent-pink-deep);
+  color: white;
+}
+
+.browser-tab-new {
+  padding: 2px 8px;
+  margin-bottom: 1px;
+}
+
+.browser-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: white;
+  box-shadow: var(--border-field);
+  padding: 2px;
+}
+
+.browser-page {
+  height: 100%;
+  overflow: auto;
+}
+
+.browser-page[hidden] {
+  display: none;
+}
+
+.browser-page iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+
+.browser .status-bar {
+  margin: 2px 0 0;
+}
+
+.browser-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser .browser-zone {
+  flex: 0 0 90px;
+}
+
+/* Search page ------------------------------------------------------------- */
+
+.google-page {
+  min-height: 100%;
+  padding: 16px;
+  background: white;
+  color: black;
+  font: 14px/1.4 Arial, Helvetica, sans-serif;
+  user-select: text;
+}
+
+.google-page a {
+  color: #0000cc;
+}
+
+.google-logo {
+  display: inline-block;
+  font: 76px/1 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
+  letter-spacing: -2px;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.6), 3px 3px 3px rgba(0, 0, 0, 0.35);
+}
+
+.google-home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 5vh;
+  text-align: center;
+}
+
+.google-home p {
+  margin: 14px 0;
+}
+
+.google-form input[type='text'] {
+  width: min(340px, 100%);
+  height: 24px;
+  font: 14px Arial, Helvetica, sans-serif;
+}
+
+.google-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.browser .google-buttons button {
+  padding: 5px 12px;
+  font: 12px Arial, Helvetica, sans-serif;
+}
+
+.google-try a {
+  margin: 0 5px;
+}
+
+.google-small {
+  color: #555;
+  font-size: 12px;
+}
+
+.google-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.google-header a {
+  text-decoration: none;
+}
+
+.google-header .google-logo {
+  font-size: 40px;
+  letter-spacing: -1px;
+}
+
+.google-header .google-form {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+
+.google-header .google-buttons {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.google-bar {
+  margin: 12px 0;
+  padding: 4px 8px;
+  background: #3366cc;
+  color: white;
+  font-size: 13px;
+}
+
+.google-results ol {
+  list-style: none;
+  max-width: 620px;
+  margin: 0;
+  padding: 0;
+}
+
+.google-results li {
+  margin-bottom: 18px;
+}
+
+.google-result-title {
+  font-size: 16px;
+}
+
+.google-result-url {
+  color: #006600;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browser-throbber.loading {
+    animation: none;
+  }
+}

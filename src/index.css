@@ -1,5 +1,6 @@
 @import '98.css/dist/98.css';
 @import './styles/win98-theme.css';
+@import './styles/browser.css';
 @import './styles/responsive.css';
 
 * {
