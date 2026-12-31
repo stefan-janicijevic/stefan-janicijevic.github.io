@@ -35,6 +35,12 @@ const petal=(len,w)=>{const g=new T.LatheGeometry(Array.from({length:29},(_,i)=>
 const PET=[petal(1.55,.5),petal(1.02,.36)];
 // The shadow has the exact color of the hive entrances, so passing over one can't change how it looks.
 const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(26,23,18,1)');g.addColorStop(1,'rgba(26,23,18,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+// Pollen on a bee: a dusting over the lower half of the body, and a full basket on each back leg
+const DUST=new T.MeshStandardMaterial({color:col('#FFE68A'),roughness:.9,transparent:true,emissive:col('#E8920C'),emissiveIntensity:.35}),dust=(()=>{
+ const m=new T.Mesh(egg,M.body),ray=new T.Raycaster(),pos=[],nor=[],idx=[],one=new T.SphereGeometry(1,7,5),p=one.attributes.position,n=one.attributes.normal;m.updateMatrixWorld();
+ for(let i=0;i<34;i++){const x=-1+1.75*((i*.618)%1),a=(i%2?1:-1)*(.25+1.25*((i*.377)%1)),r=.045+.035*((i*.71)%1),o=V(x,-Math.cos(a)*4,Math.sin(a)*4);ray.set(o,V(x,0,0).sub(o).normalize());const hit=ray.intersectObject(m)[0];if(!hit)continue;
+  const b=pos.length/3;for(let j=0;j<p.count;j++){pos.push(hit.point.x+p.getX(j)*r,hit.point.y+p.getY(j)*r,hit.point.z+p.getZ(j)*r);nor.push(n.getX(j),n.getY(j),n.getZ(j))}for(const j of one.index.array)idx.push(j+b)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);return g})();
 const make=()=>{
  const ants=[],g=new T.Group(),body=new T.Group(),add=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);body.add(o);return o};g.add(body);
  add(egg,M.body);add(STING,M.dark,-BACK-.1,0,0).rotation.z=Math.PI/2;add(SMILE,M.smile);
@@ -45,7 +51,8 @@ const make=()=>{
  // each wing: hinge (flap) > sweep > petal (twist + bend); the two faint copies trail behind it as motion blur
  const wings=[];for(const s of[1,-1])for(const i of[0,1])for(const lag of i?[0]:[0,.28,.56]){
   const w=new T.Group(),t=new T.Group(),m=new T.Mesh(PET[i],wingMat(lag?0:.94));w.position.set(i?-.36:-.08,i?.88:.93,.13*s);w.scale.z=s;t.add(m);w.add(t);w.userData={s,i,lag,t,m};body.add(w);wings.push(w)}
- return {g,body,wings,ants,pow:1,beat:rnd(0,6),sq:0,sqv:0,crouch:0,h:1,ax:0};
+ const load=[add(dust,DUST.clone()),add(SPH,DUST,-.6,-.86,.47),add(SPH,DUST,-.6,-.86,-.47)];for(const o of load)o.visible=false;
+ return {g,body,wings,ants,load,pollen:0,shed:0,pow:1,beat:rnd(0,6),sq:0,sqv:0,crouch:0,h:1,ax:0};
 };
 /* --- wingbeat. pow is how hard the bee is working: 1 in flight, 0 at rest, above 1 while taking off --- */
 const flutter=(b,t,dt,want)=>{
@@ -76,9 +83,10 @@ const bees=[];
 const roam=b=>{b.on=null;b.door=false;let x,y,n=0;do{x=rnd(W*.04,W*.96);y=rnd(H*.05,H*.78)}while(n++<12&&quiet.some(r=>x>r.left-45&&x<r.right+45&&y>r.top-45&&y<r.bottom+45));b.goal=at(x,y,rnd(-150,200));b.till=rnd(4,9)};  // anywhere but over the text
 // The hive entrances: the last shape in each hive drawing. Only measured, never changed.
 const doors=()=>[...document.querySelectorAll('.hives svg')].map(e=>[...e.querySelectorAll('rect')].at(-1)).filter(e=>e.getBoundingClientRect().width);
-const visit=b=>{const free=doors().filter(e=>e!==b.last&&!bees.some(o=>o.on===e));if(!free.length||bees.filter(o=>o.door).length>=(W<661?1:2))return false;
+const visit=b=>{const free=doors().filter(e=>e!==b.last&&!bees.some(o=>o.on===e));if(!free.length||bees.filter(o=>o.door).length>=(W<661?2:3))return false;
  const e=free[Math.floor(Math.random()*free.length)],r=box(e);b.on=b.last=e;b.door=true;b.u=.5;b.side=b.g.position.x<at(r.left+r.width/2,0).x?1:-1;b.till=30;return true};
-const seek=b=>{b.door=false;if(!still&&Math.random()<.65&&visit(b))return;const s=spots().filter(([e,r])=>bees.filter(o=>o.on===e).length<(r.width>200?2:1));if(!s.length)return roam(b);const [e,r]=s[Math.floor(Math.random()*s.length)];b.on=e;b.u=Math.min(.86,Math.max(.14,(rnd(Math.max(r.left,20),Math.min(r.right,W-20))-r.left)/r.width));if(e.closest('.sunny'))b.u=rnd(.35,.65);const mate=bees.find(o=>o!==b&&o.on===e);if(mate&&r.width>200)b.u=mate.u>.5?rnd(.14,.3):rnd(.7,.86);b.side=b.g.position.x<at(r.left+r.width*b.u,0).x?1:-1;b.sit=0;b.till=30};
+const seek=b=>{b.door=false;if(!still&&(b.pollen||Math.random()<.35)&&visit(b))return;if(b.pollen){roam(b);b.till=rnd(2,4);return}   // with pollen on board the next stop is always a hive
+ const s=spots().filter(([e,r])=>bees.filter(o=>o.on===e).length<(r.width>200?2:1));if(!s.length)return roam(b);const [e,r]=s[Math.floor(Math.random()*s.length)];b.on=e;b.u=Math.min(.86,Math.max(.14,(rnd(Math.max(r.left,20),Math.min(r.right,W-20))-r.left)/r.width));if(e.closest('.sunny'))b.u=rnd(.35,.65);const mate=bees.find(o=>o!==b&&o.on===e);if(mate&&r.width>200)b.u=mate.u>.5?rnd(.14,.3):rnd(.7,.86);b.side=b.g.position.x<at(r.left+r.width*b.u,0).x?1:-1;b.sit=0;b.till=30};
 const perch=b=>{
  const e=b.on,r=box(e),x=r.left+r.width*b.u,y=b.door?r.bottom-r.height*.12:r.top+(e.closest('.hives')?r.width*.1:0);
  return {ok:r.width>0,p:at(x,y-b.size*b.k*1.08)}};
@@ -135,8 +143,8 @@ const step=(b,t,dt)=>{
   if(b.go>2.4){b.k=1;b.st='leave';b.left=.34;b.fled=false}
  }else if(b.st==='leave'){
   b.g.position.copy(s.p);b.left-=dt;b.crouch=.13;work=1.2;high=0;face(b,V(b.dir,.12,.7),V(0,1,.12),damp(9,dt));
-  if(b.left<=0){b.crouch=0;b.sqv=1.6;b.v.set(b.dir*(b.fled?48:20),b.fled?78:62,14);b.st='cruise';roam(b);b.rise=.9;b.till=Math.max(b.till,6);
-   if(b.fled&&ptr&&toPtr(b.goal)<200)b.goal.x+=b.dir*220}
+  if(b.left<=0){b.crouch=0;b.sqv=1.6;b.v.set(b.dir*(b.fled?48:20),b.fled?78:62,14);b.st='cruise';if(!b.pollen||!visit(b)){roam(b);b.till=b.pollen?rnd(2,4):Math.max(b.till,6)}b.rise=.9;if(b.pollen)sprinkle(b,16,30,.8);
+   if(!b.on&&b.fled&&ptr&&toPtr(b.goal)<200)b.goal.x+=b.dir*220}
  }else{
   if(b.on){
    const gap=X.copy(b.g.position).sub(s.p),far=gap.length();b.goal.copy(s.p);b.goal.x-=b.side*62;b.goal.y+=44;
@@ -144,7 +152,7 @@ const step=(b,t,dt)=>{
    else if(gap.y>4&&(far<95||b.goal.distanceTo(b.g.position)<30)){
     b.st='land';b.u1=0;b.p0=gap.clone();b.v0=b.v.clone();b.T=Math.min(2.6,Math.max(1.3,far/48));b.dir=Math.abs(gap.x)>14?-Math.sign(gap.x):b.dir;return step(b,t,0)}
   }
-  if(b.till<0)!b.on&&Math.random()<.8?seek(b):roam(b);
+  if(b.till<0)!b.on&&(b.pollen||Math.random()<.8)?seek(b):roam(b);
   const d=X.copy(b.goal).sub(b.g.position),dist=d.length(),sp=Math.min(125,22+dist*.55);d.multiplyScalar(sp/Math.max(1,dist));
   const w=Math.min(1,dist/160),a=t+b.ph;d.x+=Math.sin(a*.9)*26*w;d.y+=(Math.sin(a*1.5)+Math.sin(a*.8))*18*w;d.z+=Math.sin(a*.6)*30*w;
   if(b.rise>0){b.rise-=dt;d.y+=75*b.rise}
@@ -157,10 +165,31 @@ const step=(b,t,dt)=>{
   face(b,V(b.dir*go,b.v.y*.4,go*.6),V(lean,1,.16),damp(3,dt));                                                  // always partly turned to the reader, so the face shows
   work=b.v.y>45?1.2:1;
  }
- flutter(b,t,dt,work);
+ flutter(b,t,dt,work);dusty(b,dt);
  b.g.scale.setScalar(b.size*b.k);b.dim+=((b.door&&b.st!=='cruise'?0:1)-b.dim)*damp(9,dt);                  // no shadow at an entrance, it would lighten the dark opening
  b.h+=(high-b.h)*damp(5,dt);b.sh.position.copy(b.g.position).add(V(10*b.h,-b.size*(1.08+1.02*b.h),-30));b.sh.material.opacity=(.3-.14*b.h)*b.dim;   // the shadow meets the feet at touchdown
 };
+/* --- pollen: a bee picks it up on a sunflower, sheds a little of it on the way, and leaves the rest in a hive --- */
+const GRAINS=400,grain={p:new Float32Array(GRAINS*3),a:new Float32Array(GRAINS*2),v:new Float32Array(GRAINS*3),life:new Float32Array(GRAINS),full:new Float32Array(GRAINS).fill(1),size:new Float32Array(GRAINS),next:0};
+const cloud=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(grain.p,3));g.setAttribute('look',new T.BufferAttribute(grain.a,2));
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{dist:{value:1},dpr:{value:1}},
+  vertexShader:'attribute vec2 look;uniform float dist,dpr;varying float a;void main(){vec4 p=modelViewMatrix*vec4(position,1.);a=look.y;gl_PointSize=look.x*dpr*dist/-p.z;gl_Position=projectionMatrix*p;}',
+  fragmentShader:'varying float a;void main(){vec2 q=gl_PointCoord-.5;float r=length(q)*2.,edge=1.-smoothstep(.78,1.,r);if(edge*a<.01)discard;vec3 c=mix(vec3(1.,.8,.22),vec3(.8,.42,.01),smoothstep(.25,.95,length(q-vec2(-.1,-.12))*2.));gl_FragColor=vec4(c,edge*a);}'});
+ const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=2;scene.add(o);return o})();
+const sprinkle=(b,n,up,wide,low=-.8)=>{for(let k=0;k<n;k++){const i=grain.next++%GRAINS,j=i*3,s=b.size*b.k,a=rnd(0,6.28),r=Math.sqrt(Math.random())*s*wide;
+ grain.p[j]=b.g.position.x+Math.cos(a)*r-b.dir*s*.25;grain.p[j+1]=b.g.position.y+s*low+rnd(-.1,.25)*s;grain.p[j+2]=b.g.position.z+Math.sin(a)*r;
+ grain.v[j]=Math.cos(a)*up*rnd(.3,.9)+b.v.x*.3;grain.v[j+1]=up*rnd(.3,1)+b.v.y*.2;grain.v[j+2]=Math.sin(a)*up*.5;grain.life[i]=grain.full[i]=rnd(1.1,2.1);grain.size[i]=rnd(.24,.44)*b.size+1}};
+const drift=(t,dt)=>{for(let i=0;i<GRAINS;i++){if(grain.life[i]<=0){grain.a[i*2+1]=0;continue}
+  const j=i*3,u=1-(grain.life[i]-=dt)/grain.full[i],slow=damp(1.5,dt);grain.v[j]+=(5*Math.sin(t*1.3+i)-grain.v[j])*slow;grain.v[j+1]+=(-24-grain.v[j+1])*slow;grain.v[j+2]-=grain.v[j+2]*slow;
+  for(let k=0;k<3;k++)grain.p[j+k]+=grain.v[j+k]*dt;grain.a[i*2]=grain.size[i];grain.a[i*2+1]=Math.min(1,u*9)*Math.min(1,(1-u)*2.2)}
+ cloud.geometry.attributes.position.needsUpdate=cloud.geometry.attributes.look.needsUpdate=true;cloud.material.uniforms.dist.value=D();cloud.material.uniforms.dpr.value=rd.getPixelRatio()};
+const dusty=(b,dt)=>{
+ const flower=b.st==='rest'&&b.on.closest('.sunny');
+ if(flower){if(!b.pollen)sprinkle(b,24,46,.95);b.pollen=Math.min(1,Math.max(.3,b.pollen)+dt*.35);b.shed+=dt*5}                          // touchdown shakes the flower, then it gathers more
+ else if(b.st==='inside')b.pollen=0;                                                                                                     // delivered: it comes out clean
+ else if(b.pollen&&(b.st==='cruise'||b.st==='land'&&!(b.door&&b.u1>.45)))b.shed+=dt*(8+12*b.pollen);                                       // sheds in flight, but not in front of an entrance
+ if(b.pollen)for(;b.shed>=1;b.shed--)sprinkle(b,1,flower?26:7,flower?.95:.5);else b.shed=0;
+ const [d,...legs]=b.load;d.visible=legs[0].visible=legs[1].visible=b.pollen>0;d.material.opacity=Math.min(1,b.pollen*1.3);for(const o of legs)o.scale.set(.25,.3,.21).multiplyScalar(b.pollen)};
 /* --- two bees that belong to the "Scan the hive" section: they cross above the hives on fixed paths and scroll with the page --- */
 const yard=document.querySelector('.yard'),guests=[];
 const track=(d,secs,from,size)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);return {p,len:p.getTotalLength(),secs,from,size}};
@@ -179,12 +208,12 @@ const start=()=>{
 const n=(W<661?3:5)+(still?0:1);   // one more than you see flying: it starts inside a hive
  for(let i=0;i<n;i++){const b=make();b.size=(W<661?11:16)*[1.25,1,.85,1.1,.75,.95][i];b.g.scale.setScalar(b.size);b.v=V();b.goal=V();b.ph=i*2.4;b.dir=i%2?-1:1;b.sit=0;b.st='cruise';b.k=b.dim=1;b.door=false;
   b.sh=new T.Sprite(new T.SpriteMaterial({map:dotTex,transparent:true,opacity:0,depthWrite:false}));b.sh.scale.set(b.size*3,b.size*.75,1);b.till=0;b.g.position.copy(at(i%2?W+60:W*.5+i*W*.12,i%2?H*(.3+.12*i):-60,0));scene.add(b.g,b.sh);bees.push(b);i<2?seek(b):roam(b);if(i===n-1&&!still&&visit(b)){b.st='inside';b.k=.05;b.g.visible=false;b.sit=12}}
- if(still){areas(0);const set=()=>{for(const b of bees){b.on=null;seek(b);if(b.on){b.st='rest';b.rested=0;b.pow=0;b.h=0;ptr=null;b.g.position.copy(perch(b).p);for(let k=0;k<30;k++)face(b,V(b.dir,0,.8),V(0,1,.12),.5);b.sit=99;step(b,0,0)}else b.g.position.set(1e4,0,0)}cross(0,0);rd.render(scene,cam)};set();new ResizeObserver(()=>{fit();areas(0);set()}).observe(field);return}
+ if(still){areas(0);const set=()=>{for(const b of bees){b.on=null;b.pollen=0;seek(b);if(b.on){b.st='rest';b.rested=0;b.pow=0;b.h=0;ptr=null;b.g.position.copy(perch(b).p);for(let k=0;k<30;k++)face(b,V(b.dir,0,.8),V(0,1,.12),.5);b.sit=99;b.pollen=b.on.closest('.sunny')?1:0;step(b,0,0)}else b.g.position.set(1e4,0,0)}cross(0,0);rd.render(scene,cam)};set();new ResizeObserver(()=>{fit();areas(0);set()}).observe(field);return}
  for(let i=0;i<220;i++){areas(i*.05);for(const b of bees)step(b,i*.05,.05)}   // already spread out when the reader gets here
  let last=0,slow=0,seen=false;new IntersectionObserver(e=>seen=e.at(-1).isIntersecting).observe(field);
  const loop=ms=>{if(!seen){last=0;requestAnimationFrame(loop);return}if(!last)last=ms/1000;const t=ms/1000,gap=t-last,dt=Math.min(.05,gap);last=t;
   if(slow<90&&gap<.3){slow=Math.max(0,slow+(gap>.024?1:-1));if(slow===90)rd.setPixelRatio(1),rd.setSize(W,H,false)}   // a device that can't keep up gets fewer pixels, once
-  areas(t);for(const b of bees)step(b,t,dt);cross(t,dt);rd.render(scene,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);new ResizeObserver(()=>{if(field.clientWidth!==W||field.clientHeight!==H)fit()}).observe(field);
+  areas(t);for(const b of bees)step(b,t,dt);cross(t,dt);drift(t,dt);rd.render(scene,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);new ResizeObserver(()=>{if(field.clientWidth!==W||field.clientHeight!==H)fit()}).observe(field);
 };
 start();
 }
