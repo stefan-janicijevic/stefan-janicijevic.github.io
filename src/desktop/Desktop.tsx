@@ -5,6 +5,7 @@ import { Taskbar } from './Taskbar'
 import { StartMenu } from './StartMenu'
 import { BootScreen } from './BootScreen'
 import { ShutdownModal } from './ShutdownModal'
+import { WallpaperClock } from './WallpaperClock'
 import { WindowManager } from '../windows/WindowManager'
 
 export function Desktop() {
@@ -18,6 +19,8 @@ export function Desktop() {
 
   return (
     <div className={`desktop${startOpen || shutdownOpen ? ' menu-open' : ''}`} onClick={() => startOpen && setStartOpen(false)}>
+      <WallpaperClock />
+
       <div className="desktop-icons">
         {APP_ORDER.map((appId) => (
           <DesktopIcon key={appId} app={APPS[appId]} />
